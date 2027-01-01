@@ -130015,7 +130015,7 @@ end
 local old = player:WaitForChild("PlayerGui"):FindFirstChild("WordHelperGui")
 if old then old:Destroy() end
 -- Change version and release notes together for every release.
-local profile={version="1.6",tab=1,logOpen=false}
+local profile={version="1.7",tab=1,logOpen=false}
 do
     local http=game:GetService("HttpService")
     local path="WordHelper_"..tostring(player.UserId)..".json"
@@ -130614,7 +130614,7 @@ local function setupPet(page)
     heart.TextSize=30
     heart.Visible=false
     local floating,held,origin,base,drag=false,nil,nil,nil,false
-    local last,joy,laugh,rumble=0,0,0,0
+    local last,joy,laugh,rumble=-10,0,0,0
     local function refreshPet()
         toggle.Text=T("screenCat").."   "..(floating and "●" or "○")
         toggle.BackgroundColor3=floating and Color3.fromRGB(35,128,112) or Color3.fromRGB(45,57,84)
@@ -130697,17 +130697,14 @@ local function setupPet(page)
         grump.Size=UDim2.fromScale(1,1)
         grump.TextScaled=true
     end
-    local slogan=caption16(pet,"голда коч пантера 1488",-26,192)
+    local slogan=caption16(pet,"коч",-26,112)
     slogan.TextColor3=Color3.fromRGB(255,215,88)
     slogan.Visible=false
-    local pointer=caption16(angry,"➤",0,36)
-    pointer.Rotation=-125
-    pointer.TextSize=25
     local timer=caption16(angry,"",0,48)
     timer.TextColor3=slogan.TextColor3
     local mood=caption16(friend,"",-22,100)
     local grabUntil,jumpAt,meetAt,meetEnd=0,0,0,0
-    local targetX,friendX,side=nil,nil,1
+    local targetX,side=nil,1
     local soundKind,voiceTime,voicePhase="",1,0
     local function callCat(kind)
         soundKind,voiceTime,voicePhase=kind,0,0
@@ -130720,17 +130717,55 @@ local function setupPet(page)
         side=pet.Position.X.Scale>.5 and -1 or 1
         if theme==3 then callCat("hiss") else callCat("meow") heartStart=t end
     end
-    friend.Activated:Connect(function() meet(os.clock()) end)
+    local wordsGold={"коч","голда","пантера","1488"}
+    local started
+    local grey={x=profile.num("greyX",.76,0,1),above=0,vy=0,joy=0}
+    profile.greyX=function() return grey.x end
+    local walks={{next=0},{next=0}}
+    local stride=0
+    local function step(i,t,dt,x,w,r,speed)
+        local a=walks[i]
+        if t>=a.next then
+            a.goal=math.random()*.8+.1
+            a.next=t+2.6+math.random()*2
+        end
+        local dest=math.clamp(a.goal*w,math.min(w/2,r),math.max(w/2,w-r))
+        local delta=math.clamp(dest-x,-dt*speed,dt*speed)
+        return x+delta,math.abs(delta)>.01
+    end
+    local function petGrey()
+        grey.joy=os.clock()+1.05
+        rumble=grey.joy
+        meetEnd=0
+        meetAt=grey.joy+3
+    end
+    friend.MouseMoved:Connect(function() if not grey.input and not held then petGrey() end end)
+    friend.InputBegan:Connect(function(input)
+        local kind=input.UserInputType
+        if held or grey.input or (kind~=Enum.UserInputType.Touch and kind~=Enum.UserInputType.MouseButton1) then return end
+        grabUntil=0
+        grey.input=input
+        grey.origin=input.Position
+        grey.startX=grey.x*friend.Parent.AbsoluteSize.X
+        grey.startY=grey.above
+        grey.vy=0
+        grey.drag=false
+        petGrey()
+    end)
+    local function mousePoint()
+        return UserInputService:GetMouseLocation()-game:GetService("GuiService"):GetGuiInset()-pet.Parent.AbsolutePosition
+    end
     local function animatePair(t,dt)
         local area=pet.Parent.AbsoluteSize
         local w,h=area.X,area.Y
         if w<1 or h<1 then return end
         local x=pet.Position.X.Scale*w
-        local y=pet.Position.Y.Scale*h
+        local r=friend.AbsoluteSize.X/2
+        local p=pet.AbsoluteSize.X/2
         local floor=h-pet.AbsoluteSize.Y/2
-        if theme~=3 then grabUntil=0 end
+        local fx=grey.x*w
+        if theme~=3 then grabUntil=0 started=nil end
         local carrying=t<grabUntil
-        pointer.Visible=carrying
         timer.Visible=carrying
         slogan.Visible=theme==3
         angry.Visible=theme==3
@@ -130738,48 +130773,73 @@ local function setupPet(page)
         ghost.Visible=theme~=3
         if fallback then fallback.Visible=theme~=3 end
         if theme==3 then
-            local span=math.min(w,192)
-            slogan.Size=UDim2.fromOffset(span,26)
-            slogan.Position=UDim2.fromOffset(math.clamp(x,span/2,w-span/2)-x+pet.AbsoluteSize.X/2,math.max(-26,pet.AbsoluteSize.Y/2-y))
+            started=started or t
+            slogan.Text=wordsGold[1+math.floor((t-started)/1.35)%4]
+            slogan.Position=UDim2.fromOffset(p,math.max(-26,pet.AbsoluteSize.Y/2-pet.Position.Y.Scale*h))
         end
         if carrying then
-            pointer.Position=UDim2.fromScale(.52,.46)
-            timer.Position=UDim2.fromScale(.5,.71)
+            timer.Position=UDim2.fromScale(.5,.8)
             timer.Text=tostring(math.ceil(grabUntil-t)).." s"
-            if not held and not airborne then
-                place(x+math.clamp(w*(.5+.32*math.sin(1.7*t))-x,-155*dt,155*dt),floor)
+            local m=mousePoint()
+            if m.X<0 or m.Y<0 or m.X>w or m.Y>h then grabUntil=0
+            else
+                velocity,airborne=0,false
+                place(m.X,m.Y-.075*pet.AbsoluteSize.Y)
             end
         end
-        if not friendX then friendX=.8*w end
-        if meetAt==0 then meetAt=t+3.5 end
-        local r=friend.AbsoluteSize.X/2
-        local near=math.abs(friendX-x)<r*.95 and math.abs(y-floor)<34
-        if not held and (t>=meetAt or (near and t>=meetAt-2)) then meet(t) end
-        local together=t<meetEnd and not held
+        if not grey.input and grey.above>0 then
+            grey.vy=grey.vy+1850*dt
+            grey.above=math.max(0,grey.above-grey.vy*dt)
+            if grey.above==0 then grey.vy=0 end
+        end
+        if meetAt==0 then meetAt=t+4 end
+        local busy=held or carrying or grey.input or grey.above>0 or t<grey.joy or t<rumble and t>=meetEnd
+        if not busy and not airborne and t>=meetAt then meet(t) end
+        local together=t<meetEnd and not held and not grey.input and not carrying
         local hiss=together and theme==3
-        local want=x+side*r*(together and (hiss and 2.45 or 1.02) or 2.4)
-        if not together and (want<r or want>w-r) then side=x>w/2 and -1 or 1 want=x+side*r*2.35 end
-        want=math.clamp(want,math.min(r,w/2),math.max(w-r,w/2))
-        friendX=friendX+(want-friendX)*(1-math.exp(-dt*5))
-        local hop=math.min(13,math.abs(friendX-want)*.45)*math.abs(math.sin(t*9))
-        friend.Position=UDim2.fromOffset(friendX,h-hop)
-        friend.Rotation=together and (hiss and side*9 or -side*11) or 2*math.sin(t*3)
-        friend.ImageRectOffset=Vector2.new(together and not hiss and 113 or 1,hiss and 113 or 1)
-        mood.Text=together and (hiss and "Ш-ш-ш!" or "♥") or ""
-        if together and not hiss and t-heartStart>.8 then heartStart=t end
-        if theme==4 and not held and not together then
-            local mouse=UserInputService:GetMouseLocation()-game:GetService("GuiService"):GetGuiInset()-pet.Parent.AbsolutePosition
-            if mouse.X>=0 and mouse.X<=w and mouse.Y>=0 and mouse.Y<=h then
-                if t>=jumpAt and not airborne then
-                    jumpAt=t+1.85
-                    targetX=mouse.X
-                    velocity=-math.sqrt(3700*math.clamp(floor-mouse.Y,40,math.max(40,h-pet.AbsoluteSize.Y-5)))
-                    airborne=true
-                    callCat("meow")
-                    heartStart=t
-                end
+        local walk1,walk2=false,false
+        if together then
+            local gap=(p+r)*(hiss and 1.08 or .56)
+            local mid=math.clamp((fx+x)/2,math.min(w/2,gap/2+math.max(p,r)),math.max(w/2,w-gap/2-math.max(p,r)))
+            local blend=1-math.exp(-6*dt)
+            fx=fx+(mid+side*gap/2-fx)*blend
+            if not airborne then place(x+(mid-side*gap/2-x)*blend,floor) end
+        else
+            if not held and not carrying and not airborne and t>=rumble then
+                x,walk1=step(1,t,dt,x,w,p,82)
+                place(x,floor)
             end
-            if targetX and airborne then place(x+math.clamp(targetX-x,-430*dt,430*dt),y) end
+            if not grey.input and grey.above==0 and t>=grey.joy then
+                fx,walk2=step(2,t,dt,fx,w,r,67)
+            end
+            if math.abs(fx-x)<(r+p)*.75 and not airborne and grey.above==0 then
+                local dir=fx>=x and 1 or -1
+                if not grey.input and t>=grey.joy then fx=fx+dir*dt*100 end
+                if walk1 then place(x-dir*dt*110,floor) end
+            end
+        end
+        stride=walk1 and math.abs(math.sin(t*9))*6 or 0
+        fx=math.clamp(fx,math.min(w/2,r),math.max(w/2,w-r))
+        grey.x=fx/w
+        grey.above=math.clamp(grey.above,0,math.max(0,h-friend.AbsoluteSize.Y))
+        local hop=walk2 and 6*math.abs(math.sin(t*8)) or 0
+        friend.Position=UDim2.fromOffset(fx,h-hop-grey.above)
+        friend.Rotation=together and (hiss and side*9 or -side*11) or (walk2 and 5 or 2)*math.sin(t*8)
+        local happy=t<grey.joy or (together and not hiss)
+        friend.ImageRectOffset=Vector2.new(happy and 113 or 1,hiss and 113 or 1)
+        mood.Text=happy and "♥" or (hiss and "Ш-ш-ш!" or "")
+        if together and not hiss and t-heartStart>.8 then heartStart=t end
+        if theme==4 and not held and not together and not grey.input then
+            local mouse=mousePoint()
+            if mouse.X>=0 and mouse.X<=w and mouse.Y>=0 and mouse.Y<=h and t>=jumpAt and not airborne then
+                jumpAt=t+1.85
+                targetX=mouse.X
+                velocity=-math.sqrt(3700*math.clamp(floor-mouse.Y,40,math.max(40,h-pet.AbsoluteSize.Y-5)))
+                airborne=true
+                callCat("meow")
+                heartStart=t
+            end
+            if targetX and airborne then place(x+math.clamp(targetX-x,-430*dt,430*dt),pet.Position.Y.Scale*h) end
         end
     end
     local function release()
@@ -130795,7 +130855,7 @@ local function setupPet(page)
         pet.Parent=floating and field or stage
         friend.Parent=pet.Parent
         friend.Size=floating and UDim2.fromOffset(114,114) or UDim2.fromOffset(149,149)
-        friendX=nil
+        grey.input=nil grey.above=0 grey.vy=0
         grabUntil=0
         pet.Size=floating and UDim2.fromOffset(122,170) or UDim2.fromOffset(136,190)
         pet.Position=floating and UDim2.fromScale(.8,.65) or UDim2.fromScale(.5,.5)
@@ -130820,14 +130880,15 @@ local function setupPet(page)
         if joy>.42 then laugh=t+.74 joy=0 end
     end
     pet.MouseMoved:Connect(function()
-        if not held then strokeCat() end
+        if not held and not grey.input then strokeCat() end
     end)
     pet.InputBegan:Connect(function(input)
         local kind=input.UserInputType
-        if held or (kind~=Enum.UserInputType.MouseButton1 and kind~=Enum.UserInputType.Touch) then return end
+        if held or grey.input or (kind~=Enum.UserInputType.MouseButton1 and kind~=Enum.UserInputType.Touch) then return end
         velocity,airborne=0,false
         lastX=input.Position.X
-        if theme==3 and os.clock()>=grabUntil then
+        if theme==3 and kind==Enum.UserInputType.MouseButton1 and os.clock()>=grabUntil then
+            started=os.clock()
             grabUntil=os.clock()+10
             callCat("hiss")
         end
@@ -130840,6 +130901,18 @@ local function setupPet(page)
         table.insert(connections,signal:Connect(fn))
     end
     listen(UserInputService.InputChanged,function(input)
+        if grey.input then
+            local touch=grey.input.UserInputType==Enum.UserInputType.Touch
+            if (touch and input~=grey.input) or (not touch and input.UserInputType~=Enum.UserInputType.MouseMovement) then return end
+            local delta=input.Position-grey.origin
+            if delta.Magnitude>6 then grey.drag=true end
+            if grey.drag then
+                grey.x=(grey.startX+delta.X)/math.max(1,friend.Parent.AbsoluteSize.X)
+                grey.above=math.max(0,grey.startY-delta.Y)
+            end
+            if touch then petGrey() end
+            return
+        end
         if not held then return end
         if held.UserInputType==Enum.UserInputType.Touch then
             if input~=held then return end
@@ -130852,12 +130925,22 @@ local function setupPet(page)
         if input==held then strokeCat() end
     end)
     listen(UserInputService.InputEnded,function(input)
+        if grey.input and (input==grey.input or (grey.input.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseButton1)) then
+            grey.input=nil
+            if not grey.drag then petGrey() end
+        end
         if held and (input==held or input.UserInputType==Enum.UserInputType.MouseButton1) then
             if not drag then strokeCat() laugh=os.clock()+.85 end
             release()
         end
     end)
-    listen(UserInputService.WindowFocusReleased,release)
+    local function stopGrab()
+        release()
+        grey.input=nil
+        grabUntil=0
+        started=nil
+    end
+    listen(UserInputService.WindowFocusReleased,stopGrab)
     -- Low, breath-modulated pulses with harmonics for small speakers.
     local sound,writer,attempted,level,phase,noise=nil,nil,false,0,0,0
     local function audio(active,t)
@@ -130924,11 +131007,11 @@ local function setupPet(page)
             local success,why=pcall(audio,active,t)
             if not success then silent=true warn("Kitten purr",why) end
         end
-        if not visible then release() return end
+        if not visible then stopGrab() return end
         fall(dt)
         animatePair(t,dt)
         local since=t-land
-        local state=(held or airborne) and 3 or (t<laugh and 2 or ((active or since<.62) and 1 or 0))
+        local state=(held or airborne) and 3 or (t<laugh and 2 or (((active and t-last<.9) or since<.62) and 1 or 0))
         if theme==4 then state=t<laugh and 2 or 1 end
         if pose~=state then
             ghost.ImageRectOffset=art.ImageRectOffset
@@ -130966,7 +131049,7 @@ local function setupPet(page)
         lift=lift+(targetLift-lift)*mix
         zoom=zoom+(targetZoom-zoom)*mix
         body.Rotation=tilt+((t<meetEnd and theme~=3 and not held) and side*9 or 0)
-        body.Position=UDim2.new(.5,0,1,-lift)
+        body.Position=UDim2.new(.5,0,1,-lift-stride)
         body.Size=UDim2.fromScale(zoom,zoom)
         local u=math.clamp((t-heartStart)/.78,0,1)
         heart.Visible=u<1 and theme~=3
@@ -131558,21 +131641,21 @@ do
     end)
 end
 
--- v1.6: the index is the interface language, not the dictionary language.
+-- v1.7: the index is the interface language, not the dictionary language.
 do
     local notes={
         {"Update log","What's new","Got it","Saved locally","Session only",
-        "Enter the menu key once on this device.", "Standoff · The angry kitten carries a cursor for 10 seconds.", "Cute seals · A happy kitten jumps toward your pointer and meows.", "Tap the gray cat to make the pair hug or hiss."},
+        "Both cats walk independently.", "Pet, lift and drop either cat.", "The angry cat says one word at a time.", "Its paws follow your real pointer for up to 10 seconds."},
         {"Журнал обновлений","Что нового","Понятно","На устройстве","Только на время игры",
-        "Ключ меню запоминается на устройстве, если доступна запись.", "Стендофчик · Злой кот уносит копию курсора на 10 секунд.", "Милость · Кот прыгает к мышке и мяукает на фоне тюленей.", "Нажми на серого кота для объятий или шипения."},
+        "Оба кота гуляют самостоятельно.", "Каждого можно погладить, поднять и отпустить.", "Злой кот произносит по одному слову.", "Лапы следуют за настоящим курсором до 10 секунд."},
         {"יומן עדכונים","מה חדש","הבנתי","שמירה מקומית","רק במשחק הנוכחי",
-        "מפתח התפריט נשמר במכשיר אם אפשר.", "חתול כועס לוקח עותק של הסמן לעשר שניות.", "חתול שמח קופץ לעבר הסמן ומיילל.", "לחצו על החתול האפור לחיבוק או לנשיפה."},
+        "שני החתולים הולכים בנפרד.", "אפשר ללטף ולהרים כל חתול.", "החתול הכועס אומר מילה אחת בכל פעם.", "הכפות עוקבות אחרי הסמן עד עשר שניות."},
         {"Änderungen","Neu in dieser Version","Verstanden","Lokal gespeichert","Nur diese Sitzung",
-        "Der Schlüssel wird nach Möglichkeit lokal gespeichert.", "Standoff · Der Kater schnappt sich eine Zeigerkopie für 10 Sekunden.", "Robben · Das Kätzchen springt zum Zeiger und miaut.", "Tippe auf die graue Katze für Umarmungen oder Fauchen."},
+        "Beide Katzen laufen unabhängig.", "Beide lassen sich streicheln und hochheben.", "Der Kater sagt jeweils ein Wort.", "Die Pfoten folgen dem Zeiger bis zu zehn Sekunden."},
         {"سجل التحديثات","ما الجديد","حسنًا","حفظ محلي","لهذه الجلسة فقط",
-        "يتم تذكر الدخول محليًا إن أمكن.", "يأخذ القط الغاضب نسخة من المؤشر لعشر ثوانٍ.", "يقفز القط السعيد نحو المؤشر ويموء.", "اضغط على القط الرمادي للعناق أو الفحيح."},
+        "يتجول القطّان بشكل مستقل.", "يمكنك مداعبة كل قط ورفعه.", "يقول القط الغاضب كلمة واحدة في كل مرة.", "تتبع الكفوف المؤشر لمدة عشر ثوانٍ."},
         {"Журналость обновленийости","Чтоость новогоости","Понятность","Сохраненоость","Толькоость вость игреости",
-        "Ключость запоминаетсяости.", "Стендофчикость · Котость ловитость курсорость.", "Милость · Прыжкиости иости мяуканьеости.", "Серыйость котость любитость обнимашкиости."},
+        "Котыости гуляютости самиости.", "Гладьость обоихости!", "Словаости поость очередиости.", "Лапыости ловятости курсорость."},
     }
     local history=makeButton(settings,"",UDim2.fromOffset(28,298),UDim2.fromOffset(304,35))
     local storage=makeLabel(settings,"Storage","",UDim2.fromOffset(12,335),UDim2.fromOffset(336,28))
@@ -131634,7 +131717,7 @@ function profile.snapshot()
         page=page,scroll=math.floor(list.CanvasPosition.Y),output=output.Text,
         randomLetter=randomLetterBox.Text,word=lastRandomWord,
         x=main.Position.X.Offset,y=main.Position.Y.Offset,
-        floating=profile.floating,petX=profile.petX()}
+        floating=profile.floating,petX=profile.petX(),greyX=profile.greyX()}
 end
 local function flush() profile.save(true) end
 gui:GetPropertyChangedSignal("Enabled"):Connect(flush)
