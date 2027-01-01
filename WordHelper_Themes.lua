@@ -67823,6 +67823,55 @@ end
 
 local old = player:WaitForChild("PlayerGui"):FindFirstChild("WordHelperGui")
 if old then old:Destroy() end
+-- Change version and release notes together for every release.
+local profile={version="1.0",tab=1,logOpen=false}
+do
+    local http=game:GetService("HttpService")
+    local path="WordHelper_"..tostring(player.UserId)..".json"
+    local key="WordHelperLocalSettings"
+    local disk=type(readfile)=="function" and type(writefile)=="function"
+    local raw=player:GetAttribute(key)
+    if not raw and disk then
+        local ok,value=pcall(readfile,path)
+        if ok then raw=value end
+    end
+    local data={}
+    if type(raw)=="string" and #raw<=32000 then
+        local ok,v=pcall(http.JSONDecode,http,raw)
+        if ok and type(v)=="table" then data=v end
+    end
+    function profile.num(k,default,min,max,integer)
+        local v=data[k]
+        if type(v)~="number" or v~=v or v<min or v>max or (integer and v%1~=0) then return default end
+        return v
+    end
+    function profile.str(k)
+        local v=data[k]
+        if type(v)=="string" and #v<=1024 and utf8.len(v) then return v end
+        return ""
+    end
+    profile.seen=profile.str("seen")
+    profile.music=data.music~=false
+    profile.auto=data.auto==true
+    profile.floating=data.floating==true
+    profile.disk=disk
+    local cached,dirty,changed=nil,false,0
+    function profile.save(force)
+        if not profile.snapshot then return end
+        local ok,json=pcall(function() return http:JSONEncode(profile.snapshot()) end)
+        if not ok or #json>32000 then return end
+        if json~=cached then
+            cached=json
+            changed=os.clock()
+            dirty=true
+            player:SetAttribute(key,json)
+        end
+        if profile.disk and dirty and (force or os.clock()-changed>.45) then
+            dirty=false
+            if not pcall(writefile,path,json) then profile.disk=false end
+        end
+    end
+end
 local gui = Instance.new("ScreenGui")
 gui.Name = "WordHelperGui"
 gui.AutoLocalize=false
@@ -67833,7 +67882,14 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local main = Instance.new("Frame")
 main.Name = "Main"
 main.Size = UDim2.fromOffset(360, 450)
-main.Position = UDim2.new(0, 18, 0, 70)
+local function restoreWindow()
+    local size=gui.AbsoluteSize
+    if size.X<=0 or size.Y<=0 then return end
+    main.Position=UDim2.fromOffset(math.clamp(profile.num("x",18,-5000,10000),0,math.max(0,size.X-360)),
+        math.clamp(profile.num("y",70,-5000,10000),0,math.max(0,size.Y-450)))
+end
+restoreWindow()
+task.defer(restoreWindow)
 main.BackgroundColor3 = Color3.fromRGB(25, 27, 35)
 main.BorderSizePixel = 0
 main.Parent = gui
@@ -68040,7 +68096,7 @@ local function winterTheme()
         bubbles.Visible=which==2
         if which==2 and #balls==0 then createBubbles() end
     end
-    setTheme(1)
+    setTheme(profile.num("theme",1,1,2,true))
     local clock=0
     local connection=game:GetService("RunService").RenderStepped:Connect(function(dt)
         if not gui.Enabled then return end
@@ -68148,7 +68204,7 @@ end
 local function setupMusic()
     local run=game:GetService("RunService")
     if MUSIC_ID<=0 and not run:IsStudio() then return end
-    local audible=true
+    local audible=profile.music
     local track,beat
     local function active() return audible and gui.Enabled end
     if MUSIC_ID>0 then
@@ -68212,7 +68268,7 @@ local function setupMusic()
             if track.TimePosition>0 then track:Resume() else track:Play() end
         else track:Pause() end
     end
-    toggle.Activated:Connect(function() audible=not audible sync() end)
+    toggle.Activated:Connect(function() audible=not audible profile.music=audible sync() end)
     gui:GetPropertyChangedSignal("Enabled"):Connect(sync)
     sync()
 end
@@ -68236,6 +68292,7 @@ for i,name in ipairs({"DictionaryPage","RandomPage","SettingsPage","KittenPage"}
 end
 local dictionaryPage,randomPage,settings=pages[1],pages[2],pages[3]
 local function openPage(index)
+    profile.tab=index
     for i,b in ipairs(tabs) do
         pages[i].Visible=i==index
         b.BackgroundColor3=i==index and Color3.fromRGB(58,103,166) or Color3.fromRGB(30,40,62)
@@ -68244,7 +68301,7 @@ local function openPage(index)
     end
 end
 for i,b in ipairs(tabs) do b.Activated:Connect(function() openPage(i) end) end
-openPage(1)
+openPage(profile.num("tab",1,1,4,true))
 -- Interactive kitten. Optional Roblox asset IDs for environments without editable media.
 local function setupPet(page)
     local PURR_ID, SHEET_ID = 0,0
@@ -68366,16 +68423,22 @@ local function setupPet(page)
         held=nil
         drag=false
     end
-    toggle.Activated:Connect(function()
+    local function switchPet()
         release()
         velocity,airborne=0,false
         floating=not floating
+        profile.floating=floating
         pet.Parent=floating and field or stage
         pet.Size=floating and UDim2.fromOffset(122,170) or UDim2.fromOffset(172,240)
         pet.Position=floating and UDim2.fromScale(.8,.65) or UDim2.fromScale(.5,.5)
         if floating then place(field.AbsoluteSize.X*.8,field.AbsoluteSize.Y*.65) end
         refreshPet()
-    end)
+    end
+    toggle.Activated:Connect(switchPet)
+    if profile.floating then switchPet() end
+    pet.Position=UDim2.fromScale(profile.num("petX",pet.Position.X.Scale,0,1),pet.Position.Y.Scale)
+    profile.petX=function() return pet.Position.X.Scale end
+    profile.overlay=overlay
     field:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
         if floating then place(pet.Position.X.Scale*field.AbsoluteSize.X,pet.Position.Y.Scale*field.AbsoluteSize.Y) end
     end)
@@ -68469,7 +68532,7 @@ local function setupPet(page)
     end
     local silent,pose=false,-1
     listen(game:GetService("RunService").Heartbeat,function(dt)
-        local visible=floating or (gui.Enabled and page.Visible)
+        local visible=not profile.logOpen and (floating or (gui.Enabled and page.Visible))
         local t=os.clock()
         local active=visible and t<rumble
         if not silent and (active or level>0) then
@@ -68673,7 +68736,7 @@ local function catName(i)
 end
 local function catText(i) return T("cat").." · "..catName(i).." ▼" end
 local categoryButtons={}
-local selectedCategory = 1
+local selectedCategory = profile.num("category",1,1,#categories,true)
 local categoryPools = {}
 for i, category in ipairs(categories) do
     if category.entries then
@@ -68776,7 +68839,7 @@ end)
 -- Читаем только видимые надписи раунда, не чат и не собственное меню.
 local root = gui.Parent
 local auto = makeButton(randomPage,T("off"),UDim2.fromOffset(12,330),UDim2.new(1,-24,0,32))
-local enabled=false
+local enabled=profile.auto
 local names = {}
 for i,c in ipairs(categories) do names[normalizeText(c.name)] = i end
 for i,k in pairs({[2]="видспорта",[3]="еду",[4]="напиток",[5]="растение",[6]="животное",[7]="предмет",[8]="профессию",[10]="одежду",[12]="музыку",[13]="природу",[14]="инструмент",[15]="имена",[16]="фруктилиовощ",[17]="сладости",[18]="птицу"}) do names[k]=i end
@@ -68981,7 +69044,7 @@ end)
 task.spawn(function()
     while gui.Parent do
         task.wait(0.12)
-        if enabled and gui.Enabled and randomPage.Visible then
+        if enabled and not profile.logOpen and gui.Enabled and randomPage.Visible then
             local ok,err=pcall(tickAuto)
             if not ok then
                 pending=nil
@@ -69006,6 +69069,7 @@ do
     local langLabel=caption(0,24)
     local themeLabel=caption(166,28)
     local note=caption(312,52)
+    note.Visible=false
     note.TextSize=12
     local choices,skins={},{}
     local function paint()
@@ -69036,6 +69100,7 @@ do
     end
     local function translate(index)
         lang=index
+        if profile.render then profile.render() end
         categoryMenu.Visible=false
         langLabel.Text=T("lang")
         themeLabel.Text=T("theme")
@@ -69074,8 +69139,113 @@ do
         skins[i]=b
         b.Activated:Connect(function() setTheme(i) paint() end)
     end
-    translate(1)
+    letterBox.Text=profile.str("letter")
+    searchBox.Text=profile.str("search")
+    output.Text=profile.str("output")
+    randomLetterBox.Text=profile.str("randomLetter")
+    if not enabled then
+        lastRandomWord=profile.str("word")
+        randomResult.Text=lastRandomWord
+    end
+    translate(profile.num("lang",1,1,6,true))
+    task.defer(function()
+        page=profile.num("page",1,1,100000,true)
+        refresh()
+        task.defer(function()
+            list.CanvasPosition=Vector2.new(0,profile.num("scroll",0,0,100000))
+        end)
+    end)
 end
+
+-- v1.0: the index is the interface language, not the dictionary language.
+do
+    local notes={
+        {"Update log","What's new","Got it","Saved locally","Session only",
+        "Russian dictionary with search and random picks across 20 categories.","Six interface languages, two themes and music controls.","Pet the kitten, pick it up and watch it land. Let it roam across your screen.","Your preferences and last search are restored automatically."},
+        {"Журнал обновлений","Что нового","Понятно","На устройстве","Только на время игры",
+        "Словарь с поиском и подбором слов по 20 категориям.","Шесть языков меню, две темы и управление музыкой.","Кота можно гладить и поднимать. Он мурлычет, падает и гуляет по экрану.","Настройки и последний поиск сохраняются автоматически."},
+        {"יומן עדכונים","מה חדש","הבנתי","שמירה מקומית","רק במשחק הנוכחי",
+        "מילון רוסי עם חיפוש והגרלה לפי 20 קטגוריות.","שש שפות ממשק, שתי ערכות נושא ומוזיקה.","אפשר ללטף ולהרים את החתול ולתת לו להסתובב במסך.","ההגדרות והחיפוש האחרון נשמרים אוטומטית."},
+        {"Änderungen","Neu in dieser Version","Verstanden","Lokal gespeichert","Nur diese Sitzung",
+        "Russisches Wörterbuch mit Suche und Zufallswahl in 20 Kategorien.","Sechs Sprachen, zwei Designs und Musiksteuerung.","Streichle das Kätzchen, hebe es hoch und lass es auf dem Bildschirm landen.","Einstellungen und letzte Suche werden automatisch gespeichert."},
+        {"سجل التحديثات","ما الجديد","حسنًا","حفظ محلي","لهذه الجلسة فقط",
+        "قاموس روسي مع بحث واختيار عشوائي من 20 فئة.","ست لغات وسمتان للتحكم بالمظهر وإعدادات الموسيقى.","داعب القط أو ارفعه واتركه يهبط ويتجول على الشاشة.","يتم حفظ الإعدادات وآخر بحث تلقائيًا."},
+        {"Журналость обновленийости","Чтоость новогоости","Понятность","Сохраненоость","Толькоость вость игреости",
+        "Словарость, поискость иости 20 категорийости.","Шестьости языковости, темыости иости музыкаости.","Котость мурчитость, падаетость иости прыгаетость.","Настройкиости сохраняютсяости самиости."}
+    }
+    local history=makeButton(settings,"",UDim2.fromOffset(28,298),UDim2.fromOffset(304,35))
+    local storage=makeLabel(settings,"Storage","",UDim2.fromOffset(12,335),UDim2.fromOffset(336,28))
+    storage.TextXAlignment=Enum.TextXAlignment.Center
+    local card=Instance.new("TextButton",main)
+    card.Name="UpdateLog"
+    card.Position=UDim2.fromOffset(5,5)
+    card.Size=UDim2.new(1,-10,1,-10)
+    card.Text=""
+    card.BackgroundColor3=Color3.fromRGB(21,29,49)
+    card.AutoButtonColor=false
+    card.ZIndex=100
+    card.Visible=false
+    Instance.new("UICorner",card).CornerRadius=UDim.new(0,12)
+    local function line(y,h,size)
+        local l=makeLabel(card,"Line","",UDim2.fromOffset(19,y),UDim2.fromOffset(312,h))
+        l.TextWrapped=true
+        l.TextSize=size
+        l.Font=Enum.Font.GothamMedium
+        return l
+    end
+    local titleLog=line(15,24,14)
+    titleLog.TextColor3=Color3.fromRGB(132,219,239)
+    local heading=line(42,40,22)
+    local rows={}
+    for i=1,4 do rows[i]=line(86+(i-1)*71,67,14) end
+    local accept=makeButton(card,"",UDim2.fromOffset(18,383),UDim2.fromOffset(314,41),Color3.fromRGB(44,131,117))
+    local function render()
+        local n=notes[lang]
+        history.Text=n[1].."  ·  v"..profile.version
+        storage.Text=n[profile.disk and 4 or 5]
+        titleLog.Text="WORDHELPER   /   v"..profile.version
+        heading.Text=n[2]
+        accept.Text=n[3]
+        for i,row in ipairs(rows) do
+            row.Text="0"..i.."    "..n[i+5]
+            row.TextXAlignment=(lang==3 or lang==5) and Enum.TextXAlignment.Right or Enum.TextXAlignment.Left
+        end
+    end
+    profile.render=render
+    local function show(value)
+        profile.logOpen=value
+        card.Visible=value
+        profile.overlay.Enabled=not value
+        categoryMenu.Visible=false
+        render()
+    end
+    history.Activated:Connect(function() show(true) end)
+    accept.Activated:Connect(function()
+        profile.seen=profile.version
+        show(false)
+        profile.save(true)
+    end)
+    show(profile.seen~=profile.version)
+end
+function profile.snapshot()
+    return {seen=profile.seen,lang=lang,theme=theme,tab=profile.tab,music=profile.music,
+        auto=enabled,category=selectedCategory,letter=letterBox.Text,search=searchBox.Text,
+        page=page,scroll=math.floor(list.CanvasPosition.Y),output=output.Text,
+        randomLetter=randomLetterBox.Text,word=lastRandomWord,
+        x=main.Position.X.Offset,y=main.Position.Y.Offset,
+        floating=profile.floating,petX=profile.petX()}
+end
+local function flush() profile.save(true) end
+gui:GetPropertyChangedSignal("Enabled"):Connect(flush)
+gui.Destroying:Connect(flush)
+task.spawn(function()
+    while gui.Parent do
+        local wasDisk=profile.disk
+        profile.save(false)
+        if profile.disk~=wasDisk then profile.render() end
+        task.wait(.25)
+    end
+end)
 
 -- Right Shift открывает/закрывает меню.
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -69087,7 +69257,7 @@ end)
 local dragging, dragStart, startPos
 main.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
-        if input.Position.Y-main.AbsolutePosition.Y>38 then return end
+        if profile.logOpen or input.Position.Y-main.AbsolutePosition.Y>38 then return end
         dragging = true
         dragStart = input.Position
         startPos = main.Position
