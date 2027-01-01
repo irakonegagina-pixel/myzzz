@@ -131167,7 +131167,7 @@ end
 local old = player:WaitForChild("PlayerGui"):FindFirstChild("WordHelperGui")
 if old then old:Destroy() end
 -- Change version and release notes together for every release.
-local profile={version="1.4",tab=1,logOpen=false}
+local profile={version="1.4.1",tab=1,logOpen=false}
 do
     local http=game:GetService("HttpService")
     local path="WordHelper_"..tostring(player.UserId)..".json"
@@ -131245,6 +131245,10 @@ stroke.Parent = main
 gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 local lang,theme,setTheme=1,1,nil
 local labels={
+    pet={"Cuteness","Милость","חמידות","Kätzchen","لطافة","Милость"},
+    screenCat={"Cat on screen","Кот на экране","חתול על המסך","Katze auf dem Bildschirm","قط على الشاشة","Котость наость экранеости"},
+    petHint={"Stroke to purr · Click to laugh · Drag to lift","Погладь для мурчания · Нажми для смеха · Зажми и перетащи","ליטוף לגרגור · לחיצה לצחוק · גרירה להרמה","Streicheln zum Schnurren · Klicken zum Lachen · Ziehen zum Anheben","مرّر يدك ليخرخر · اضغط ليضحك · اسحب لترفعه","Гладьость · Жмиости · Тащиости"},
+    roaming={"Your cat is on screen. Turn it off in Settings to bring it back.","Кот на экране. Выключи режим в настройках, чтобы вернуть его сюда.","החתול על המסך. כבו את האפשרות בהגדרות כדי להחזירו.","Die Katze ist auf dem Bildschirm. Schalte die Option in den Einstellungen aus, um sie zurückzuholen.","القط على الشاشة. أوقف الخيار في الإعدادات لإعادته.","Котость гуляетость. Верниости черезость настройкиости."},
     title={"Word helper","Словарь","מילון","Wörterbuch","قاموس","Словарость"},
     dict={"Dictionary","Словарь","מילון","Wörterbuch","القاموس","Словарость"},
     rand={"Random","Рандом","הגרלה","Zufall","عشوائي","Рандомость"},
@@ -131276,7 +131280,11 @@ local labels={
     letter={"Waiting for a letter","Жду букву","ממתין לאות","Warte auf Buchstaben","بانتظار الحرف","Ждуость буквуость"},
     retry={"Updating…","Обновление…","מעדכן…","Aktualisierung…","جار التحديث…","Обновлениеости…"},
 }
-local function T(key) return labels[key][lang] end
+local function T(key)
+    local row=labels[key]
+    if not row then return tostring(key) end
+    return row[lang] or row[1] or tostring(key)
+end
 local function winterTheme()
     local images={}
     local function loadPhoto(data,w,h,assetId)
@@ -132508,21 +132516,21 @@ do
     end)
 end
 
--- v1.4: the index is the interface language, not the dictionary language.
+-- v1.4.1: the index is the interface language, not the dictionary language.
 do
     local notes={
         {"Update log","What's new","Got it","Saved locally","Session only",
-        "One dictionary with 131,117 unique entries.", "Removed 24,267 overlaps. Search treats е and ё alike.", "Search and Any word use the combined list.", "All 22 themed categories keep their own answers."},
+        "Fixed the blank menu after launch.", "Restored the Cuteness tab and its translations.", "Missing labels no longer stop startup.", "All 131,117 dictionary entries are still available."},
         {"Журнал обновлений","Что нового","Понятно","На устройстве","Только на время игры",
-        "Объединили два словаря. Теперь 131 117 уникальных записей.", "Убрали 24 267 совпадений. Поиск приравнивает «ё» к «е».", "Поиск и «Любое слово» используют общий список.", "У 22 тематических категорий остались свои списки."},
+        "Исправили пустое меню при запуске.", "Вернули вкладку «Милость» и её переводы.", "Пропущенная подпись больше не мешает запуску.", "В словаре остались все 131 117 записей."},
         {"יומן עדכונים","מה חדש","הבנתי","שמירה מקומית","רק במשחק הנוכחי",
-        "מילון אחד עם 131,117 ערכים ייחודיים.", "הוסרו 24,267 כפילויות.", "החיפוש וכל מילה משתמשים ברשימה המאוחדת.", "22 הקטגוריות נשארו ללא שינוי."},
+        "תוקן התפריט הריק בהפעלה.", "לשונית החמידות והתרגומים חזרו.", "תרגום חסר לא יעצור את הפעלת התפריט.", "כל 131,117 הערכים נשמרו."},
         {"Änderungen","Neu in dieser Version","Verstanden","Lokal gespeichert","Nur diese Sitzung",
-        "Ein Wörterbuch mit 131.117 Einträgen.", "24.267 Überschneidungen entfernt.", "Suche und Beliebiges Wort nutzen die gemeinsame Liste.", "Die 22 Themenlisten bleiben erhalten."},
+        "Das Menü lädt wieder vollständig.", "Der Reiter Kätzchen und seine Übersetzungen sind zurück.", "Fehlende Texte blockieren den Start nicht mehr.", "Alle 131.117 Einträge bleiben erhalten."},
         {"سجل التحديثات","ما الجديد","حسنًا","حفظ محلي","لهذه الجلسة فقط",
-        "قاموس واحد يضم 131,117 مدخلًا فريدًا.", "أزلنا 24,267 تكرارًا.", "تستخدم ميزة البحث وأي كلمة القائمة الموحدة.", "احتفظت الفئات الـ22 بقوائمها."},
+        "تم إصلاح القائمة الفارغة عند التشغيل.", "عاد تبويب لطافة وترجماته.", "لن يوقف نقص الترجمة تشغيل القائمة.", "بقيت جميع المداخل البالغ عددها 131,117."},
         {"Журналость обновленийости","Чтоость новогоости","Понятность","Сохраненоость","Толькоость вость игреости",
-        "Словарость общийость · 131 117 словости.", "Убралиости 24 267 повторовости.", "Поискость ищетость вездеости.", "Категорииости сохранилиости ответыости."},
+        "Менюость сноваости работаетость.", "Милость вернуласьость!", "Подписиости большеости неости мешаютости.", "Словарость · 131 117 записейости."},
     }
     local history=makeButton(settings,"",UDim2.fromOffset(28,298),UDim2.fromOffset(304,35))
     local storage=makeLabel(settings,"Storage","",UDim2.fromOffset(12,335),UDim2.fromOffset(336,28))
