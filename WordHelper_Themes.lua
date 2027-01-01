@@ -68313,12 +68313,46 @@ local function setupPet(page)
         y=math.clamp(y,math.min(h,area.Y/2),math.max(area.Y-h,area.Y/2))
         pet.Position=UDim2.fromScale(x/area.X,y/area.Y)
     end
+    -- Local pixel coordinates; fixed maximum step keeps bounces consistent at low FPS.
+    local velocity,airborne=0,false
+    local function fall(dt)
+        if held then return end
+        local area=pet.Parent.AbsoluteSize
+        local h=pet.AbsoluteSize.Y
+        if area.Y<=h or h<=0 then
+            velocity,airborne=0,false
+            if area.Y>0 then place(pet.Position.X.Scale*area.X,area.Y/2) end
+            return
+        end
+        local floorY=area.Y-h/2
+        local y=pet.Position.Y.Scale*area.Y
+        if velocity==0 and math.abs(y-floorY)<0.01 then airborne=false return end
+        local left=math.min(dt,0.12)
+        while left>0 do
+            local step=math.min(left,1/120)
+            left=left-step
+            velocity=velocity+1850*step
+            y=y+velocity*step
+            if y>=floorY then
+                y=floorY
+                if velocity<145 then velocity=0 break end
+                velocity=-velocity*.24
+            elseif y<h/2 then
+                y=h/2
+                velocity=0
+            end
+        end
+        airborne=velocity~=0 or y<floorY-.01
+        place(pet.Position.X.Scale*area.X,y)
+    end
     local function release()
+        if held then velocity=0 end
         held=nil
         drag=false
     end
     toggle.Activated:Connect(function()
         release()
+        velocity,airborne=0,false
         floating=not floating
         pet.Parent=floating and field or stage
         pet.Size=floating and UDim2.fromOffset(122,170) or UDim2.fromOffset(172,240)
@@ -68343,6 +68377,7 @@ local function setupPet(page)
     pet.InputBegan:Connect(function(input)
         local kind=input.UserInputType
         if held or (kind~=Enum.UserInputType.MouseButton1 and kind~=Enum.UserInputType.Touch) then return end
+        velocity,airborne=0,false
         held=input
         origin=input.Position
         base=pet.AbsolutePosition+pet.AbsoluteSize/2-pet.Parent.AbsolutePosition
@@ -68413,7 +68448,7 @@ local function setupPet(page)
         end
     end
     local silent,pose=false,-1
-    listen(game:GetService("RunService").Heartbeat,function()
+    listen(game:GetService("RunService").Heartbeat,function(dt)
         local visible=floating or (gui.Enabled and page.Visible)
         local t=os.clock()
         local active=visible and t<rumble
@@ -68422,7 +68457,8 @@ local function setupPet(page)
             if not success then silent=true warn("Kitten purr",why) end
         end
         if not visible then release() return end
-        local state=held and 3 or (t<laugh and 2 or (active and 1 or 0))
+        fall(dt)
+        local state=(held or airborne) and 3 or (t<laugh and 2 or (active and 1 or 0))
         if pose~=state then
             pose=state
             pet.ImageRectOffset=Vector2.new(33+224*(state%2),2+224*math.floor(state/2))
