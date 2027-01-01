@@ -67846,36 +67846,36 @@ stroke.Parent = main
 gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 local lang,theme,setTheme=1,1,nil
 local labels={
-    title={"Word helper","Словарь","מילון","Wörterbuch","قاموس"},
-    dict={"Dictionary","Словарь","מילון","Wörterbuch","القاموس"},
-    rand={"Random","Рандом","הגרלה","Zufall","عشوائي"},
-    prefs={"Settings","Настройки","הגדרות","Einstellungen","الإعدادات"},
-    lang={"Language","Язык","שפה","Sprache","اللغة"},
-    theme={"Theme","Тема","ערכת נושא","Design","المظهر"},
-    cats={"Kitty cats","Котости","חתולים","Katzen","قطط"},
-    troll={"Troll","Тролл","טרול","Troll","ترول"},
-    note={"Interface only. Words stay in Russian.","Язык меню меняется. Слова остаются русскими.","השפה של התפריט משתנה. המילים נשארות ברוסית.","Die Wörter bleiben auf Russisch.","تتغير لغة الواجهة فقط. تبقى الكلمات بالروسية."},
-    first={"First letter in Russian","Первая буква","אות ראשונה ברוסית","Russischer Anfangsbuchstabe","الحرف الأول بالروسية"},
-    search={"Find part of a word","Поиск по части слова","חיפוש לפי חלק מהמילה","Wortteil suchen","ابحث عن جزء من كلمة"},
-    selected={"Selected word","Выбранное слово","מילה שנבחרה","Gewähltes Wort","الكلمة المختارة"},
-    prev={"Previous","Назад","הקודם","Zurück","السابق"},
-    next={"Next","Далее","הבא","Weiter","التالي"},
-    count={"%d results  ·  Page %d / %d","Найдено %d  ·  Стр. %d / %d","%d תוצאות  ·  עמוד %d / %d","%d Treffer  ·  Seite %d / %d","%d نتيجة  ·  صفحة %d / %d"},
-    none={"No matches","Ничего не найдено","אין תוצאות","Keine Treffer","لا توجد نتائج"},
-    pick={"Pick a word","Зарандомить","הגרלת מילה","Wort auslosen","اختر كلمة عشوائية"},
-    ready={"Your word will appear here","Здесь появится слово","המילה תופיע כאן","Hier erscheint das Wort","ستظهر الكلمة هنا"},
-    use={"Select this word","Выбрать это слово","בחירת המילה","Wort auswählen","اختر هذه الكلمة"},
-    cat={"Category","Категория","קטגוריה","Kategorie","الفئة"},
-    enter={"Enter a letter first","Сначала введи букву","יש להזין אות תחילה","Zuerst Buchstaben eingeben","أدخل حرفًا أولًا"},
-    missing={"No words for this letter in this category","В этой категории нет слов на эту букву","אין מילים באות הזאת בקטגוריה זו","Kein Wort mit diesem Buchstaben in der Kategorie","لا توجد كلمات بهذا الحرف في هذه الفئة"},
-    options={"Matches in this category","Вариантов в категории","מספר התאמות","Treffer in dieser Kategorie","عدد النتائج في الفئة"},
-    pickfirst={"Pick a word first","Сначала зарандомь слово","יש להגריל מילה תחילה","Zuerst ein Wort auslosen","اختر كلمة أولًا"},
-    on={"Auto hints · On","Авто · Вкл","רמזים אוטומטיים · פעיל","Auto-Tipps · An","تلميحات تلقائية · مفعلة"},
-    off={"Auto hints · Off","Авто · Выкл","רמזים אוטומטיים · כבוי","Auto-Tipps · Aus","تلميحات تلقائية · متوقفة"},
-    wait={"Waiting for a question","Жду вопрос","ממתין לשאלה","Warte auf Frage","بانتظار السؤال"},
-    many={"Multiple questions visible","Вижу несколько вопросов","מוצגות מספר שאלות","Mehrere Fragen sichtbar","تظهر عدة أسئلة"},
-    letter={"Waiting for a letter","Жду букву","ממתין לאות","Warte auf Buchstaben","بانتظار الحرف"},
-    retry={"Updating…","Обновление…","מעדכן…","Aktualisierung…","جار التحديث…"},
+    title={"Word helper","Словарь","מילון","Wörterbuch","قاموس","Словарость"},
+    dict={"Dictionary","Словарь","מילון","Wörterbuch","القاموس","Словарость"},
+    rand={"Random","Рандом","הגרלה","Zufall","عشوائي","Рандомость"},
+    prefs={"Settings","Настройки","הגדרות","Einstellungen","الإعدادات","Настройкиости"},
+    lang={"Language","Язык","שפה","Sprache","اللغة","Языкость"},
+    theme={"Theme","Тема","ערכת נושא","Design","المظهر","Темаость"},
+    cats={"Kitty cats","Котости","חתולים","Katzen","قطط","Котости"},
+    troll={"Troll","Тролл","טרול","Troll","ترول","Троллость"},
+    note={"Interface only. Words stay in Russian.","Язык меню меняется. Слова остаются русскими.","השפה של התפריט משתנה. המילים נשארות ברוסית.","Die Wörter bleiben auf Russisch.","تتغير لغة الواجهة فقط. تبقى الكلمات بالروسية.","Языкость менюость меняетсяости. Словаость остаютсяости русскимиости."},
+    first={"First letter in Russian","Первая буква","אות ראשונה ברוסית","Russischer Anfangsbuchstabe","الحرف الأول بالروسية","Перваяости букваость"},
+    search={"Find part of a word","Поиск по части слова","חיפוש לפי חלק מהמילה","Wortteil suchen","ابحث عن جزء من كلمة","Поискость поость частиости словаость"},
+    selected={"Selected word","Выбранное слово","מילה שנבחרה","Gewähltes Wort","الكلمة المختارة","Выбранноеости словоость"},
+    prev={"Previous","Назад","הקודם","Zurück","السابق","Назадость"},
+    next={"Next","Далее","הבא","Weiter","التالي","Далееости"},
+    count={"%d results  ·  Page %d / %d","Найдено %d  ·  Стр. %d / %d","%d תוצאות  ·  עמוד %d / %d","%d Treffer  ·  Seite %d / %d","%d نتيجة  ·  صفحة %d / %d","Найденоость %d  ·  Стрость. %d / %d"},
+    none={"No matches","Ничего не найдено","אין תוצאות","Keine Treffer","لا توجد نتائج","Ничегоость неости найденоость"},
+    pick={"Pick a word","Зарандомить","הגרלת מילה","Wort auslosen","اختر كلمة عشوائية","Зарандомитость"},
+    ready={"Your word will appear here","Здесь появится слово","המילה תופיע כאן","Hier erscheint das Wort","ستظهر الكلمة هنا","Здесость появитсяости словоость"},
+    use={"Select this word","Выбрать это слово","בחירת המילה","Wort auswählen","اختر هذه الكلمة","Выбратость этоость словоость"},
+    cat={"Category","Категория","קטגוריה","Kategorie","الفئة","Категорияости"},
+    enter={"Enter a letter first","Сначала введи букву","יש להזין אות תחילה","Zuerst Buchstaben eingeben","أدخل حرفًا أولًا","Сначалаость введиости буквуость"},
+    missing={"No words for this letter in this category","В этой категории нет слов на эту букву","אין מילים באות הזאת בקטגוריה זו","Kein Wort mit diesem Buchstaben in der Kategorie","لا توجد كلمات بهذا الحرف في هذه الفئة","Вость этойость категорииости нетость словость наость этуость буквуость"},
+    options={"Matches in this category","Вариантов в категории","מספר התאמות","Treffer in dieser Kategorie","عدد النتائج في الفئة","Вариантовость вость категорииости"},
+    pickfirst={"Pick a word first","Сначала зарандомь слово","יש להגריל מילה תחילה","Zuerst ein Wort auslosen","اختر كلمة أولًا","Сначалаость зарандомость словоость"},
+    on={"Auto hints · On","Авто · Вкл","רמזים אוטומטיים · פעיל","Auto-Tipps · An","تلميحات تلقائية · مفعلة","Автоость · Вклость"},
+    off={"Auto hints · Off","Авто · Выкл","רמזים אוטומטיים · כבוי","Auto-Tipps · Aus","تلميحات تلقائية · متوقفة","Автоость · Выклость"},
+    wait={"Waiting for a question","Жду вопрос","ממתין לשאלה","Warte auf Frage","بانتظار السؤال","Ждуость вопросость"},
+    many={"Multiple questions visible","Вижу несколько вопросов","מוצגות מספר שאלות","Mehrere Fragen sichtbar","تظهر عدة أسئلة","Вижуость несколькоость вопросовость"},
+    letter={"Waiting for a letter","Жду букву","ממתין לאות","Warte auf Buchstaben","بانتظار الحرف","Ждуость буквуость"},
+    retry={"Updating…","Обновление…","מעדכן…","Aktualisierung…","جار التحديث…","Обновлениеости…"},
 }
 local function T(key) return labels[key][lang] end
 local function winterTheme()
@@ -68367,6 +68367,7 @@ local categories = {
 }
 categories[9].entries=categories[9].entries.." "..categories[19].entries
 local localized={
+[6]={"Любоеости словоость","Спортость","Едаость","Напиткиости","Растенияости","Животныеости","Предметыости","Профессииости","Городаость иости страныости","Одеждаость","Транспортость","Музыкаость","Природаость","Инструментыости","Имяости","Овощость илиости фруктость","Сладость","Птицаость","Городость","Частость телаость"},
 [1]={"Any word","Sport","Food","Drinks","Plants","Animals","Objects","Jobs","Cities and countries","Clothing","Transport","Music","Nature","Tools","Name","Vegetable or fruit","Sweet","Bird","City","Body part"},
 [3]={"כל מילה","ספורט","אוכל","משקאות","צמחים","בעלי חיים","חפצים","מקצועות","ערים ומדינות","בגדים","תחבורה","מוזיקה","טבע","כלים","שם","ירק או פרי","ממתק","ציפור","עיר","איבר בגוף"},
 [4]={"Beliebiges Wort","Sport","Essen","Getränke","Pflanzen","Tiere","Gegenstände","Berufe","Städte und Länder","Kleidung","Verkehr","Musik","Natur","Werkzeuge","Name","Gemüse oder Obst","Süßigkeit","Vogel","Stadt","Körperteil"},
@@ -68731,6 +68732,13 @@ do
         outline.Thickness=1.5
         return b
     end
+    for _,item in ipairs({tab1,tab2,tab3,categoryButton,randomResult,randomStatus,copyRandom}) do
+        local limit=Instance.new("UITextSizeConstraint")
+        limit.MaxTextSize=item.TextSize
+        limit.MinTextSize=8
+        limit.Parent=item
+        item.TextScaled=true
+    end
     local function translate(index)
         lang=index
         categoryMenu.Visible=false
@@ -68759,8 +68767,8 @@ do
         refresh()
         paint()
     end
-    for i,name in ipairs({"English","Русский","עברית","Deutsch","العربية"}) do
-        local b=option(44,28+(i-1)*39,272,name)
+    for i,name in ipairs({"English","Русский","עברית","Deutsch","العربية","Котостейный"}) do
+        local b=option(44+((i-1)%2)*140,38+math.floor((i-1)/2)*54,132,name)
         choices[i]=b
         b.Activated:Connect(function() translate(i) end)
     end
