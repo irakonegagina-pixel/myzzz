@@ -68044,12 +68044,44 @@ prevButton.MouseButton1Click:Connect(function() if page > 1 then page -= 1; refr
 nextButton.MouseButton1Click:Connect(function() if page < math.ceil(#filtered / PAGE_SIZE) then page += 1; refresh() end end)
 refresh()
 
--- Вкладка 2: случайное слово на указанную букву.
+-- Вкладка 2: случайное слово по букве и категории.
+local categories = {
+    {name = "Любое слово"},
+    {name = "Спорт", entries = [=[футбол хоккей баскетбол волейбол теннис бокс плавание бег лыжи биатлон гимнастика борьба дзюдо карате самбо регби гольф бейсбол фехтование велоспорт атлетика марафон шахматы шашки серфинг скейтбординг сноубординг керлинг бадминтон гандбол акробатика прыжок спринт триатлон мотоспорт крикет поло ракетка мяч шайба клюшка стадион тренер спортсмен]=]},
+    {name = "Еда", entries = [=[яблоко груша банан апельсин мандарин лимон персик абрикос слива вишня черешня клубника малина арбуз дыня виноград картофель морковь свекла капуста огурец помидор баклажан кабачок тыква лук чеснок редис репа горох фасоль рис гречка пшено овсянка хлеб булка батон сыр творог масло сметана йогурт кефир яйцо мясо курица говядина свинина рыба колбаса сосиска котлета пельмень вареник суп борщ щи уха окрошка салат плов пицца паста макароны омлет блин оладья пирог торт печенье конфета шоколад мармелад зефир мед сахар соль перец мороженое ананас авокадо киви манго гранат хурма инжир орех фисташка миндаль фундук изюм курага чернослив бутерброд сэндвич шаурма гамбургер суши ролл рагу гуляш шашлык винегрет запеканка каша]=]},
+    {name = "Напитки", entries = [=[вода чай кофе какао сок компот морс кисель лимонад молоко кефир ряженка айран смузи коктейль квас цикорий простокваша]=]},
+    {name = "Растения", entries = [=[береза дуб сосна ель пихта кедр осина тополь ива липа клен ясень вяз бук каштан рябина ольха лиственница можжевельник туя кипарис пальма баобаб бамбук кактус алоэ папоротник мох лишайник роза тюльпан ромашка василек одуванчик лилия орхидея фиалка гвоздика пион астра ирис нарцисс гиацинт сирень жасмин лаванда мак подсолнух клевер крапива подорожник полынь мята шалфей укроп петрушка базилик розмарин тимьян пшеница рожь овес ячмень кукуруза рис гречиха лотос кувшинка камыш тростник плющ фикус герань бегония магнолия сакура эвкалипт секвойя]=]},
+    {name = "Животные", entries = [=[кот кошка собака волк лиса медведь заяц кролик белка еж лось олень кабан тигр лев леопард гепард слон жираф зебра носорог бегемот обезьяна горилла шимпанзе кенгуру коала панда верблюд лошадь осел корова бык коза овца свинья хомяк мышь крыса бобр выдра барсук енот хорек куница соболь рысь пума як буйвол антилопа газель сурок крот кит дельфин акула тюлень морж пингвин орел сокол ястреб сова ворона сорока голубь воробей лебедь утка гусь курица страус павлин попугай фламинго журавль аист цапля дятел кукушка ласточка змея ящерица крокодил черепаха лягушка жаба тритон саламандра муравей пчела оса шмель бабочка жук комар муха стрекоза паук скорпион краб рак омар осьминог кальмар медуза улитка карась карп щука окунь сом лосось форель]=]},
+    {name = "Предметы", entries = [=[стол стул шкаф диван кровать кресло полка зеркало лампа люстра часы телефон компьютер ноутбук планшет телевизор пульт холодильник чайник кастрюля сковорода тарелка чашка кружка стакан ложка вилка бутылка банка коробка пакет сумка рюкзак чемодан кошелек ключ замок дверь окно занавеска ковер подушка одеяло матрас полотенце мыло щетка расческа карандаш ручка линейка ластик тетрадь книга блокнот бумага ножницы скрепка степлер клей глобус карта игрушка мяч кубик зонт фонарь батарейка провод розетка ваза корзина ведро швабра веник пылесос утюг будильник термос калькулятор наушник микрофон камера фотоаппарат принтер монитор клавиатура мышь колонка]=]},
+    {name = "Профессии", entries = [=[врач учитель инженер программист повар пекарь водитель пилот машинист строитель архитектор дизайнер художник музыкант певец актер режиссер писатель журналист переводчик юрист адвокат судья бухгалтер экономист продавец кассир официант бариста парикмахер портной сапожник плотник столяр слесарь сантехник электрик механик сварщик токарь фермер агроном ветеринар биолог химик физик математик геолог географ астроном фотограф оператор монтажер тренер спортсмен библиотекарь почтальон курьер пожарный спасатель диспетчер секретарь менеджер администратор стоматолог хирург терапевт педиатр психолог логопед фармацевт экскурсовод]=]},
+    {name = "Города и страны", entries = [=[Москва Петербург Казань Омск Томск Пермь Уфа Самара Тула Сочи Владивосток Уссурийск Хабаровск Иркутск Якутск Новосибирск Екатеринбург Красноярск Калининград Мурманск Архангельск Воронеж Саратов Волгоград Ярославль Рязань Тверь Курск Белгород Париж Лондон Берлин Рим Мадрид Осло Хельсинки Стокгольм Токио Пекин Сеул Каир Дубай Минск Астана Тбилиси Ереван Баку Ташкент Россия Финляндия Швеция Норвегия Дания Германия Франция Италия Испания Португалия Польша Чехия Австрия Швейцария Греция Турция Китай Япония Индия Казахстан Монголия Канада Мексика Бразилия Аргентина Австралия Египет Марокко Кения Исландия Ирландия Бельгия Нидерланды]=]},
+    {name = "Одежда", entries = [=[футболка рубашка майка свитер кофта куртка пальто плащ пуховик жилет пиджак костюм платье юбка брюки джинсы шорты носок чулок колготки шарф шапка кепка панама берет шляпа перчатка варежка ремень галстук халат пижама комбинезон ботинок сапог кроссовок туфля сандалия тапок худи толстовка]=]},
+    {name = "Транспорт", entries = [=[автомобиль автобус троллейбус трамвай поезд электричка метро велосипед самокат мотоцикл мопед скутер грузовик трактор комбайн экскаватор бульдозер самолет вертолет планер дирижабль ракета корабль катер лодка яхта паром теплоход пароход баржа каноэ байдарка плот сани карета телега такси фургон пикап лимузин внедорожник]=]},
+    {name = "Музыка", entries = [=[гитара пианино рояль скрипка альт виолончель контрабас арфа флейта кларнет гобой фагот саксофон труба тромбон туба валторна барабан бубен тарелка ксилофон аккордеон баян гармонь балалайка домра орган синтезатор нота мелодия песня симфония опера романс вальс марш джаз рок хор оркестр]=]},
+    {name = "Природа", entries = [=[гора холм равнина долина овраг ущелье каньон пещера скала камень песок глина почва лес роща тайга тундра степь пустыня саванна луг поле болото река ручей озеро море океан водопад родник ледник айсберг остров полуостров берег пляж вулкан кратер облако туча дождь снег град иней роса туман ветер буря гроза молния гром радуга солнце луна звезда комета планета]=]},
+    {name = "Инструменты", entries = [=[молоток отвертка плоскогубцы пассатижи клещи пила ножовка рубанок стамеска напильник дрель шуруповерт перфоратор лобзик рулетка уровень угольник циркуль ключ лопата грабли мотыга секатор кисть валик шпатель тиски струбцина пинцет игла крючок спица шило кернер киянка зубило]=]},
+}
+local selectedCategory = 1
+local categoryPools = {}
+for i, category in ipairs(categories) do
+    if category.entries then
+        local pool = {}
+        local used = {}
+        for word in category.entries:gmatch("%S+") do
+            local normalized = normalizeText(word)
+            if not used[normalized] then
+                used[normalized] = true
+                table.insert(pool, word)
+            end
+        end
+        categoryPools[i] = pool
+    end
+end
 local randomLetterBox = makeBox(randomPage, "RandomLetter", "Введи букву", UDim2.fromOffset(12, 12), UDim2.new(1, -24, 0, 36))
-local randomizeButton = makeButton(randomPage, "ЗАРАНДОМИТЬ", UDim2.fromOffset(12, 56), UDim2.new(1, -24, 0, 38), Color3.fromRGB(65, 105, 85))
+local randomizeButton = makeButton(randomPage, "ЗАРАНДОМИТЬ", UDim2.fromOffset(12, 102), UDim2.new(1, -24, 0, 38), Color3.fromRGB(65, 105, 85))
 local randomResult = Instance.new("TextLabel")
 randomResult.Name = "RandomResult"
-randomResult.Position = UDim2.fromOffset(12, 108)
+randomResult.Position = UDim2.fromOffset(12, 152)
 randomResult.Size = UDim2.new(1, -24, 0, 70)
 randomResult.BackgroundColor3 = Color3.fromRGB(19, 21, 28)
 randomResult.BorderSizePixel = 0
@@ -68060,9 +68092,36 @@ randomResult.Font = Enum.Font.GothamBold
 randomResult.TextSize = 22
 randomResult.Parent = randomPage
 Instance.new("UICorner", randomResult).CornerRadius = UDim.new(0, 8)
-local copyRandom = makeButton(randomPage, "Выбрать это слово", UDim2.fromOffset(12, 188), UDim2.new(1, -24, 0, 34))
-local randomStatus = makeLabel(randomPage, "Status", "", UDim2.fromOffset(13, 228), UDim2.new(1, -26, 0, 40))
+local copyRandom = makeButton(randomPage, "Выбрать это слово", UDim2.fromOffset(12, 232), UDim2.new(1, -24, 0, 34))
+local randomStatus = makeLabel(randomPage, "Status", "", UDim2.fromOffset(13, 272), UDim2.new(1, -26, 0, 55))
 local lastRandomWord = ""
+randomStatus.TextWrapped = true
+local categoryButton = makeButton(randomPage, "Категория: Любое слово ▼", UDim2.fromOffset(12, 56), UDim2.new(1, -24, 0, 36))
+local categoryMenu = Instance.new("ScrollingFrame")
+categoryMenu.Position = UDim2.fromOffset(12, 94)
+categoryMenu.Size = UDim2.new(1, -24, 0, 240)
+categoryMenu.BackgroundColor3 = Color3.fromRGB(25, 27, 35)
+categoryMenu.BorderSizePixel = 0
+categoryMenu.ScrollBarThickness = 6
+categoryMenu.CanvasSize = UDim2.fromOffset(0, #categories * 32)
+categoryMenu.ZIndex = 20
+categoryMenu.Visible = false
+categoryMenu.Parent = randomPage
+for i, category in ipairs(categories) do
+    local b = makeButton(categoryMenu, category.name, UDim2.fromOffset(4, (i-1)*32), UDim2.new(1,-12,0,29))
+    b.ZIndex = 21
+    b.MouseButton1Click:Connect(function()
+        selectedCategory = i
+        categoryButton.Text = "Категория: " .. category.name .. " ▼"
+        categoryMenu.Visible = false
+        lastRandomWord = ""
+        randomResult.Text = "Нажми ЗАРАНДОМИТЬ"
+        randomStatus.Text = ""
+    end)
+end
+categoryButton.MouseButton1Click:Connect(function()
+    categoryMenu.Visible = not categoryMenu.Visible
+end)
 local function chooseRandom()
     local required = normalizeText(randomLetterBox.Text)
     if required == "" then
@@ -68072,20 +68131,22 @@ local function chooseRandom()
         return
     end
     local candidates = {}
-    for index, word in ipairs(words) do
-        if normalizedWords[index]:sub(1, #required) == required then
+    local pool = categoryPools[selectedCategory] or words
+    for index, word in ipairs(pool) do
+        local normalized = selectedCategory == 1 and normalizedWords[index] or normalizeText(word)
+        if normalized:sub(1, #required) == required then
             table.insert(candidates, word)
         end
     end
     if #candidates == 0 then
-        randomStatus.Text = "Слов на эту букву не найдено."
+        randomStatus.Text = "Нет слов на эту букву в выбранной категории."
         randomResult.Text = "Нет вариантов"
         lastRandomWord = ""
         return
     end
     lastRandomWord = candidates[math.random(1, #candidates)]
     randomResult.Text = lastRandomWord
-    randomStatus.Text = "Вариантов на эту букву: " .. #candidates
+    randomStatus.Text = "Вариантов в категории: " .. #candidates
 end
 randomizeButton.MouseButton1Click:Connect(chooseRandom)
 copyRandom.MouseButton1Click:Connect(function()
