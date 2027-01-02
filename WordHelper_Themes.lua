@@ -54,7 +54,7 @@ local function unlock()
         Instance.new("UICorner",v).CornerRadius=UDim.new(0,10)
         return v
     end
-    row("TextLabel",15,31,"WordHelper   ·   1.8.1",19)
+    row("TextLabel",15,31,"WordHelper   ·   1.8.2",19)
     local info=row("TextLabel",49,24,"Ключ меню  /  Menu key",14)
     local box=row("TextBox",81,42,"",17)
     box.ClearTextOnFocus=false
@@ -130015,7 +130015,7 @@ end
 local old = player:WaitForChild("PlayerGui"):FindFirstChild("WordHelperGui")
 if old then old:Destroy() end
 -- Change version and release notes together for every release.
-local profile={version="1.8.1",tab=1,logOpen=false}
+local profile={version="1.8.2",tab=1,logOpen=false}
 do
     local http=game:GetService("HttpService")
     local path="WordHelper_"..tostring(player.UserId)..".json"
@@ -130044,9 +130044,6 @@ do
     profile.seen=profile.str("seen")
     profile.music=data.music~=false
     profile.auto=data.auto==true
-    profile.autoStop=data.autoStop==true
-    profile.sx=profile.num("sx",1773/1917,.65,1)
-    profile.sy=profile.num("sy",678/1198,.32,.95)
     profile.floating=data.floating==true
     profile.disk=disk
     local cached,dirty,changed=nil,false,0
@@ -130551,9 +130548,7 @@ openPage(profile.num("tab",1,1,4,true))
 -- Interactive kitten. Optional Roblox asset IDs for environments without editable media.
 local function setupPet(page)
     local PURR_ID, SHEET_ID = 0,0
-    local toggle=makeButton(settings,"",UDim2.fromOffset(28,253),UDim2.fromOffset(150,40))
-    toggle.TextScaled=true
-    Instance.new("UITextSizeConstraint",toggle).MaxTextSize=13
+    local toggle=makeButton(settings,"",UDim2.fromOffset(28,253),UDim2.fromOffset(304,40))
     local hint=makeLabel(page,"Hint","",UDim2.fromOffset(14,310),UDim2.fromOffset(332,54))
     hint.TextWrapped=true
     hint.TextXAlignment=Enum.TextXAlignment.Center
@@ -131383,279 +131378,6 @@ local function visible(o)
     end
     return o==root
 end
-do
-    local button=makeButton(settings,"",UDim2.fromOffset(182,253),UDim2.fromOffset(150,40))
-    button.TextScaled=true
-    Instance.new("UITextSizeConstraint",button).MaxTextSize=13
-    local state=makeLabel(settings,"StopStatus","",UDim2.fromOffset(8,334),UDim2.fromOffset(344,18))
-    state.TextXAlignment=Enum.TextXAlignment.Center
-    state.TextSize=12
-    local labelsStop={
-        {"Auto STOP","Watching","Timer not found","STOP not found","Button covered","Input unavailable","Click sent","Waiting for 5 answers"},
-        {"Авто-СТОП","Слежу","Таймер не виден","СТОП не виден","Кнопка закрыта","Автонажатие недоступно","Нажатие отправлено","Жду 5 ответов"},
-        {"עצירה אוטומטית","מעקב","אין שעון","אין כפתור","הכפתור מוסתר","הקלט לא זמין","נשלח","ממתין לתשובות"},
-        {"Auto-Stopp","Aktiv","Kein Timer","Kein Stopp","Verdeckt","Eingabe nicht verfügbar","Klick gesendet","Warte auf 5 Antworten"},
-        {"توقف تلقائي","مراقبة","المؤقت غير ظاهر","الزر غير ظاهر","الزر محجوب","الإدخال غير متاح","تم النقر","بانتظار خمس إجابات"},
-        {"Автостопость","Ждуость","Нетость таймераости","Нетость кнопкиости","Закрытость","Недоступность","Нажатость","Ждуость 5 ответовости"}
-    }
-    local lastStatus,detail=2,""
-    local function status(index,suffix)
-        lastStatus,detail=index,suffix or ""
-        local t=labelsStop[lang]
-        button.Text=t[1]..(profile.autoStop and " ●" or " ○")
-        button.BackgroundColor3=profile.autoStop and Color3.fromRGB(37,130,110) or Color3.fromRGB(45,57,84)
-        state.Text=profile.autoStop and t[index]..detail or ""
-    end
-    local picking=false
-    local selectPoint=makeButton(settings,"",UDim2.fromOffset(182,298),UDim2.fromOffset(150,35))
-    selectPoint.TextScaled=true
-    Instance.new("UITextSizeConstraint",selectPoint).MaxTextSize=13
-    local function captionPoint()
-        selectPoint.Text=({"Set STOP point","Точка СТОП","נקודת עצירה","Stopp-Punkt","موضع التوقف","Точкаость СТОП"})[lang]
-    end
-    selectPoint.Activated:Connect(function()
-        if picking then return end
-        picking=true
-        local picker=Instance.new("ScreenGui")
-        picker.Name="StopPointPicker"
-        picker.DisplayOrder=500
-        picker.ScreenInsets=Enum.ScreenInsets.None
-        picker.ResetOnSpawn=false
-        picker.Parent=root
-        local cover=Instance.new("TextButton",picker)
-        cover.Size=UDim2.fromScale(1,1)
-        cover.Text=""
-        cover.BackgroundColor3=Color3.fromRGB(9,17,32)
-        cover.BackgroundTransparency=.63
-        cover.AutoButtonColor=false
-        local dot=makeLabel(cover,"Target","⊕",UDim2.fromScale(profile.sx,profile.sy),UDim2.fromOffset(72,72))
-        dot.TextSize=48
-        dot.TextXAlignment=Enum.TextXAlignment.Center
-        dot.AnchorPoint=Vector2.new(.5,.5)
-        dot.TextStrokeTransparency=0
-        local note=makeButton(cover,"",UDim2.new(.5,-145,.18,0),UDim2.fromOffset(290,44))
-        note.TextWrapped=true
-        note.Text=(lang==2 or lang==6) and "Нажми центр красной СТОП!  ·  Отмена ×" or "Tap the red STOP! center  ·  Cancel ×"
-        local was=main.Visible
-        main.Visible=false
-        local function finish()
-            if not picking then return end
-            picking=false
-            picker:Destroy()
-            if gui.Parent then main.Visible=was end
-        end
-        local cleanup=gui.Destroying:Connect(finish)
-        picker.Destroying:Connect(function() cleanup:Disconnect() end)
-        note.Activated:Connect(finish)
-        cover.Activated:Connect(function(input)
-            if not picking or not input then return end
-            local v=workspace.CurrentCamera.ViewportSize
-            local x,y=input.Position.X/v.X,input.Position.Y/v.Y
-            if x<.65 or x>=1 or y<.32 or y>=.95 then
-                note.Text="STOP!   ↘   ·   ×"
-                return
-            end
-            profile.sx,profile.sy=x,y
-            profile.save(true)
-            finish()
-        end)
-        task.delay(15,finish)
-    end)
-    profile.stopCaption=function() captionPoint() status(lastStatus,detail) end
-    button.Activated:Connect(function()
-        profile.autoStop=not profile.autoStop
-        status(2)
-        profile.save(true)
-    end)
-    local function isStop(text)
-        local k=normalizeText(text)
-        return k=="стоп!" or k=="стоп" or k=="stop!" or k=="stop"
-    end
-    local function center(obj)
-        local p,z=obj.AbsolutePosition,obj.AbsoluteSize
-        return p.X+z.X/2,p.Y+z.Y/2
-    end
-    local function findButton(label)
-        local v=label
-        while v and v~=root do
-            if v:IsA("GuiButton") then
-                if not v.Active or not v.Interactable or not visible(v) then return end
-                for _,item in ipairs(v:GetDescendants()) do
-                    if item:IsA("TextLabel") or item:IsA("TextButton") then
-                        local text=item.ContentText
-                        if text~="" and not isStop(text) and visible(item) then return end
-                    end
-                end
-                return v
-            end
-            v=v.Parent
-        end
-    end
-    local function ownProgress(obj)
-        local v=obj
-        while v and v~=root do
-            local id=v:GetAttribute("UserId") or v:GetAttribute("PlayerId")
-            if id then return tostring(id)==tostring(player.UserId) end
-            if v.Name==player.Name or v.Name==tostring(player.UserId) then return true end
-            v=v.Parent
-        end
-        return false
-    end
-    local function readRound()
-        local cam=workspace.CurrentCamera
-        if not cam then return end
-        local w,h=cam.ViewportSize.X,cam.ViewportSize.Y
-        local stop,seconds,round,progress,portrait
-        local conflict=false
-        local squares={}
-        for _,screen in ipairs(root:GetChildren()) do
-            if screen~=gui and screen~=profile.overlay and screen:IsA("ScreenGui") and screen.Enabled then
-                for _,v in ipairs(screen:GetDescendants()) do
-                    if (v:IsA("TextLabel") or v:IsA("TextButton")) and v.TextTransparency<1 and visible(v) then
-                        local x,y=center(v)
-                        local text=v.ContentText
-                        if text=="" then text=v.Text end
-                        if x>w*.7 and y>h*.3 and isStop(text) then
-                            local b=findButton(v)
-                            if b and b.AbsoluteSize.X<w*.32 and b.AbsoluteSize.Y<h*.52 then
-                                if stop and stop~=b then conflict=true end
-                                stop=b
-                            end
-                        elseif x<w*.21 and y<h*.31 and v:IsA("TextLabel") then
-                            local n=tonumber(text:match("^%s*(%d%d?%d?)%s*$") or text:match("^%s*0?0:(%d%d)%s*$"))
-                            if n and n<=180 then
-                                if seconds and seconds~=n then conflict=true end
-                                seconds=n
-                            end
-                        elseif x>w*.55 and y<h*.18 and #text<65 then
-                            local k=normalizeText(text)
-                            local key=k:match("^раунд:?(%d+/%d+)$") or k:match("^round:?(%d+/%d+)$")
-                            if key then round=key end
-                        end
-                        if #text<48 and text:find("/",1,true) then
-                            local k=normalizeText(text)
-                            local n=k:match("^ответы:?(%d)/5$") or k:match("^слова:?(%d)/5$") or k:match("^answers:?(%d)/5$")
-                            if n or ownProgress(v) then progress=tonumber(n or k:match("^(%d)/5$")) or progress end
-                        end
-                    elseif v:IsA("ImageLabel") or v:IsA("Frame") or v:IsA("ImageButton") then
-                        local z=v.AbsoluteSize
-                        local x,y=center(v)
-                        if x>w*.58 and y<h*.4 and z.X>2 and z.X<w*.16 and math.abs(z.X-z.Y)<z.X*.3 and visible(v) then
-                            if z.X<w*.021 then
-                                table.insert(squares,v)
-                            elseif v:IsA("ImageLabel") or v:IsA("ImageButton") then
-                                local id=v.Image:lower():match("[?&]id=(%d+)") or v.Image:match("/users/(%d+)/")
-                                if id==tostring(player.UserId) or ownProgress(v) then portrait=v end
-                            end
-                        end
-                    end
-                end
-            end
-        end
-        if portrait and not progress then
-            local px,py=center(portrait)
-            local d=portrait.AbsoluteSize.X
-            local count,green=0,0
-            for _,sq in ipairs(squares) do
-                local x,y=center(sq)
-                if math.abs(x-px)<d*.74 and y>py+d*.44 and y<py+d*.93 then
-                    count=count+1
-                    local c=sq.BackgroundColor3
-                    if not sq:IsA("Frame") and sq.Image~="" and sq.ImageTransparency<1 then c=sq.ImageColor3 end
-                    if c.G>.45 and c.G>c.R*1.14 and c.G>c.B*1.08 then green=green+1 end
-                end
-            end
-            if count==5 then progress=green end
-        end
-        if conflict then return end
-        return stop,seconds,round,progress
-    end
-    local function pointButton()
-        local cam=workspace.CurrentCamera
-        if not cam then return end
-        local size=cam.ViewportSize
-        local inset=game:GetService("GuiService"):GetGuiInset()
-        local px,py=math.floor(size.X*profile.sx+.5),math.floor(size.Y*profile.sy+.5)
-        local x,y=px-inset.X,py-inset.Y
-        local hits=root:GetGuiObjectsAtPosition(x,y)
-        for _,item in ipairs(hits) do
-            if item:IsDescendantOf(gui) or item:IsDescendantOf(profile.overlay) then return end
-            local b=item:IsA("GuiButton") and item or item:FindFirstAncestorWhichIsA("GuiButton")
-            if b then
-                if not visible(b) or not b.Active or not b.Interactable then return end
-                local z=b.AbsoluteSize
-                if z.X<size.Y*.065 or z.X>size.X*.35 or z.Y<size.Y*.065 or z.Y>size.Y*.53 then return end
-                local name=b.Name:lower()
-                if name:find("block") or name:find("bloq") or name:find("buy") or name:find("shop") or name:find("robux") then return end
-                local function unsafe(obj)
-                    if obj:IsA("TextButton") or obj:IsA("TextLabel") then
-                        local t=obj.ContentText
-                        if t=="" then t=obj.Text end
-                        return t~="" and not isStop(t) and visible(obj)
-                    end
-                    return false
-                end
-                if unsafe(b) then return end
-                for _,obj in ipairs(b:GetDescendants()) do if unsafe(obj) then return end end
-                return b,Vector2.new(px,py)
-            end
-            if item.Active then return end
-        end
-    end
-    local virtual
-    local function press(b)
-        if UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) or UserInputService:GetFocusedTextBox() then return 5 end
-        local target,p=pointButton()
-        if target~=b or not p then return 5 end
-        local ok=pcall(function()
-            virtual=virtual or UserInputService:CreateVirtualInput()
-            virtual.ScreenInsets=Enum.ScreenInsets.None
-            virtual:SendMouseButton(p,Enum.UserInputType.MouseButton1,true,0)
-            virtual:SendMouseButton(p,Enum.UserInputType.MouseButton1,false,0)
-        end)
-        return ok and 7 or 6
-    end
-    local currentRound,previousTime,firstTry,target=nil,nil,nil,nil
-    local attempts,nextTry=0,0
-    local function tickStop(now)
-        local b,seconds,round,progress=readRound()
-        if not round and not b then status(4) return end
-        round=round or currentRound or "active"
-        if currentRound~=round or (seconds and previousTime and previousTime<=1 and seconds>10) then
-            currentRound,previousTime,firstTry,target=round,nil,nil,nil
-            attempts,nextTry=0,0
-        end
-        if seconds then previousTime=seconds end
-        local point=pointButton()
-        if not point or (b and b~=point) then status(5) return end
-        b=point
-        if seconds==0 then return end
-        if progress~=5 and seconds~=1 then
-            if seconds then status(2," · "..seconds.."s · "..tostring(progress or "?").."/5")
-            else status(3) end
-            return
-        end
-        if now<nextTry or attempts>=3 or (firstTry and (now-firstTry>.42 or target~=b)) then return end
-        local result=press(b)
-        status(result)
-        if result==7 then
-            attempts=attempts+1
-            firstTry=firstTry or now
-            target=b
-            nextTry=now+.10
-        elseif result==6 then nextTry=now+1 end
-    end
-    task.spawn(function()
-        while gui.Parent do
-            if profile.autoStop and not profile.logOpen and not picking then
-                local ok=pcall(tickStop,os.clock())
-                if not ok then status(6) end
-            end
-            task.wait(profile.autoStop and .06 or .3)
-        end
-    end)
-end
-
 local function detect()
     local prompts,letters={},{}
     local rank,conflict=0,false
@@ -131860,7 +131582,6 @@ do
     end
     local function translate(index)
         lang=index
-        profile.stopCaption()
         if profile.render then profile.render() end
         categoryMenu.Visible=false
         langLabel.Text=T("lang")
@@ -131920,26 +131641,24 @@ do
     end)
 end
 
--- v1.8.1: the index is the interface language, not the dictionary language.
+-- v1.8.2: the index is the interface language, not the dictionary language.
 do
     local notes={
         {"Update log","What's new","Got it","Saved locally","Session only",
-        "Auto STOP now clicks a saved screen point.", "Use Set STOP point and tap the red button center.", "The position scales with the window.", "Five answers or one second remaining still triggers it."},
+        "Automatic STOP clicks removed.", "Point selection removed from Settings.", "You control when the round ends.", "Automatic word hints are still available."},
         {"Журнал обновлений","Что нового","Понятно","На устройстве","Только на время игры",
-        "Авто-СТОП нажимает по координатам.", "Выбери «Точка СТОП» и нажми центр красной кнопки.", "Положение сохраняется с учётом размера окна.", "Условия прежние — 5 ответов или 1 секунда."},
+        "Автонажатие «СТОП!» удалено.", "Выбор точки убран из настроек.", "Теперь ты сам нажимаешь «СТОП!».", "Автоподсказки слов сохранены."},
         {"יומן עדכונים","מה חדש","הבנתי","שמירה מקומית","רק במשחק הנוכחי",
-        "עצירה לפי מיקום.", "בחרו נקודה במרכז הכפתור האדום.", "המיקום נשמר ביחס לחלון.", "חמש תשובות או שנייה אחת."},
+        "הלחיצה האוטומטית הוסרה.", "בחירת המיקום הוסרה מההגדרות.", "העצירה ידנית.", "רמזי המילים נשארו זמינים."},
         {"Änderungen","Neu in dieser Version","Verstanden","Lokal gespeichert","Nur diese Sitzung",
-        "Auto-Stopp nutzt einen Klickpunkt.", "Wähle die Mitte der roten Taste.", "Die Position passt sich dem Fenster an.", "Fünf Antworten oder eine Sekunde."},
+        "Automatischer Stopp entfernt.", "Die Punktauswahl entfällt.", "Du drückst selbst auf Stopp.", "Die Worthinweise bleiben verfügbar."},
         {"سجل التحديثات","ما الجديد","حسنًا","حفظ محلي","لهذه الجلسة فقط",
-        "التوقف حسب الموقع.", "حدد مركز الزر الأحمر.", "يُحفظ الموضع نسبة إلى النافذة.", "خمس إجابات أو ثانية واحدة."},
+        "أُزيل الضغط التلقائي.", "أُزيل اختيار الموقع من الإعدادات.", "اضغط على زر التوقف يدويًا.", "تلميحات الكلمات ما زالت متاحة."},
         {"Журналость обновленийости","Чтоость новогоости","Понятность","Сохраненоость","Толькоость вость игреости",
-        "Автостопость поость точкеости.", "Выбериости центрость кнопкиости.", "Точкаость сохраняетсяости.", "Пятьости ответовости илиости секундаость."},
+        "Автостопость убраность.", "Точкаость убранаость.", "Нажимайость самость.", "Подсказкиости осталисьости."},
     }
-    local history=makeButton(settings,"",UDim2.fromOffset(28,298),UDim2.fromOffset(150,35))
-    history.TextScaled=true
-    Instance.new("UITextSizeConstraint",history).MaxTextSize=13
-    local storage=makeLabel(settings,"Storage","",UDim2.fromOffset(12,352),UDim2.fromOffset(336,20))
+    local history=makeButton(settings,"",UDim2.fromOffset(28,298),UDim2.fromOffset(304,35))
+    local storage=makeLabel(settings,"Storage","",UDim2.fromOffset(12,335),UDim2.fromOffset(336,28))
     storage.TextXAlignment=Enum.TextXAlignment.Center
     local card=Instance.new("TextButton",main)
     card.Name="UpdateLog"
@@ -131994,7 +131713,7 @@ do
 end
 function profile.snapshot()
     return {seen=profile.seen,lang=lang,theme=theme,tab=profile.tab,music=profile.music,
-        autoStop=profile.autoStop,sx=profile.sx,sy=profile.sy,auto=enabled,category=selectedCategory,letter=letterBox.Text,search=searchBox.Text,
+        auto=enabled,category=selectedCategory,letter=letterBox.Text,search=searchBox.Text,
         page=page,scroll=math.floor(list.CanvasPosition.Y),output=output.Text,
         randomLetter=randomLetterBox.Text,word=lastRandomWord,
         x=main.Position.X.Offset,y=main.Position.Y.Offset,
